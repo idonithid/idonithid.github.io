@@ -1,6 +1,6 @@
 % CV of Ido Nitzan Hidekel. Build: tectonic cv/CV.tex, then copy cv/CV.pdf to the site root.
 \documentclass[10pt]{article}
-\usepackage[a4paper,left=1.37cm,right=1.37cm,top=1.0cm,bottom=0.9cm]{geometry}
+\usepackage[a4paper,left=1.37cm,right=1.37cm,top=0.85cm,bottom=0.7cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{tgheros}
 \renewcommand{\familydefault}{\sfdefault}
@@ -22,14 +22,14 @@
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\linespread{1.15}
+\linespread{1.12}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \emergencystretch=1.5em
 \AtBeginDocument{\color{ink}}
 
 \titleformat{\section}{\color{primary}\normalsize\bfseries}{}{0pt}{}[\vspace{-0.6em}{\color{primary}\rule{\linewidth}{0.6pt}}]
-\titlespacing*{\section}{0pt}{0.75em}{0.35em}
+\titlespacing*{\section}{0pt}{0.6em}{0.3em}
 
 \setlist[itemize]{label={\color{accent}\scriptsize\textbullet}, leftmargin=1.15em, itemsep=1pt, topsep=4pt, parsep=0pt, partopsep=0pt}
 
@@ -97,7 +97,7 @@ deployment}. First author of papers accepted to \textbf{ICML 2026} and the \text
     {\href{https://arxiv.org/abs/2611.25000}{\faFilePdf\ Paper}}
     {Showed that a first-order directional derivative of one task's outputs along another task's vector predicts
      model-merging interference per task and per example, when evaluated at the right model.}
-\vspace{6pt}
+\vspace{3pt}
 
 \pub{SONAR: Spectral-Contrastive Audio Residuals for Generalizable Deepfake Detection}
     {Ido Nitzan Hidekel, Gal Lifshitz, Khen Cohen, Dan Raviv}
@@ -107,7 +107,7 @@ deployment}. First author of papers accepted to \textbf{ICML 2026} and the \text
      \href{https://idonithid.github.io/SONAR-Audio-DF-Detection/}{\faExternalLink*\ Project}}
     {Developed an XLSR-based dual-path detector combining content and learnable residual representations. Achieved
      1.45\% EER on ASVspoof 2021 DF and 5.43\% EER on In-the-Wild, with robustness to codec and bandwidth shifts.}
-\vspace{6pt}
+\vspace{3pt}
 
 \pub{Catastrophic Forgetting is Low-Rank: A Function-Space Theory for Continual Adaptation}
     {Ido Nitzan Hidekel, Dan Raviv}
@@ -122,6 +122,10 @@ deployment}. First author of papers accepted to \textbf{ICML 2026} and the \text
 \entry{M.Sc., Electrical Engineering}{Tel Aviv University\sep\textbf{GPA 95.5}}{2024--2026}
 \vspace{1pt}
 \entry{B.Sc., Applied Mathematics}{Tel Aviv University\sep\textbf{GPA 84}}{2020--2024}
+
+\section{Press}
+\textbf{Israel Hayom}{\color{muted}\ --- featured for a tool that flags Tel Aviv buildings slated for demolition.}\enspace
+\href{https://www.israelhayom.co.il/news/local/article/21280996}{\faExternalLink*\ Article}\hfill{\color{muted}\small Aug 2026}\par
 
 \section{Technical Skills}
 \textbf{Programming \& ML.} Python, PyTorch, Lightning, Claude Code, LangChain\par\vspace{2pt}
