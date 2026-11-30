@@ -122,6 +122,14 @@
     .venue{padding:2px 9px; border-radius:999px; background:var(--chip); border:1px solid var(--border); color:var(--muted); font-weight:500; font-size:13px}
     .meta .sep{color:var(--line)}
 
+    /* Experience and education */
+    .cv-section{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px 44px; margin-top:26px}
+    .cv-list{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+    .cv-list li{display:grid; grid-template-columns:136px minmax(0,1fr); gap:12px; font-size:15px; line-height:1.45}
+    .cv-list time{color:var(--subtle); font-size:13.5px; padding-top:1px}
+    .cv-list strong{display:block; font-weight:500}
+    .cv-list span{color:var(--muted); font-size:14.5px}
+
     /* Top menu bar */
     .topbar{
       position:sticky; top:0; z-index:20;
@@ -151,6 +159,7 @@
     @media (max-width:860px){
       .wrap{padding:28px 18px 20px}
       .top{grid-template-columns:1fr; gap:28px}
+      .cv-section{grid-template-columns:1fr}
       .news-col{height:auto; min-height:0}
       .news-box{max-height:340px}
     }
@@ -172,6 +181,7 @@
         <li><a href="#about" aria-current="true">About</a></li>
         <li><a href="#news">News</a></li>
         <li><a href="#publications">Publications</a></li>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="CV.pdf" target="_blank" rel="noopener">CV</a></li>
         <li><a href="bio.html">Bio</a></li>
       </ul>
@@ -218,10 +228,10 @@
           <p>
             Alongside my Ph.D., I am an AI Research Scientist Intern in the Multimodal AI group at IBM Research, led by
             <a href="https://elischwartz.github.io/" target="_blank" rel="noopener">Eli Schwartz</a>, where I work on
-            post-training for vision-language models (VLMs). Previously, I received a
+            post-training for vision-language models (VLMs). I am also an AI Advisor at
+            <a href="https://dtectvision.ai" target="_blank" rel="noopener">Dtect Vision</a>, where I previously led the deep learning group. Before that, I received a
             B.Sc. in Applied Mathematics and completed my M.Sc. thesis work in Electrical Engineering, both at Tel Aviv
-            University, and led the deep learning group at
-            <a href="https://dtectvision.ai" target="_blank" rel="noopener">Dtect Vision</a>.
+            University.
           </p>
           <p class="note">
             Always happy to discuss low-rank structure and spectral bias in deep learning; feel free to reach out via
@@ -328,6 +338,26 @@
           </div>
         </li>
       </ol>
+    </section>
+
+    <section class="cv-section" id="experience" aria-label="Experience and education">
+      <div class="cv-col">
+        <div class="section-head"><h2>Experience</h2><span class="rule"></span></div>
+        <ul class="cv-list">
+          <li><time>2025 – Oct 2026</time><div><strong>Lead, Deep Learning</strong><span><a href="https://dtectvision.ai" target="_blank" rel="noopener">Dtect Vision</a></span></div></li>
+          <li><time>Oct 2026 – present</time><div><strong>AI Advisor</strong><span><a href="https://dtectvision.ai" target="_blank" rel="noopener">Dtect Vision</a></span></div></li>
+          <li><time>Oct 2026 – present</time><div><strong>AI Research Scientist Intern</strong><span>IBM Research, Multimodal AI group led by <a href="https://elischwartz.github.io/" target="_blank" rel="noopener">Eli Schwartz</a></span></div></li>
+          <li><time>2024 – present</time><div><strong>Graduate Researcher</strong><span>Geometric Deep Learning Lab, Tel Aviv University, advised by <a href="https://en-engineering.tau.ac.il/profile/darav" target="_blank" rel="noopener">Dan Raviv</a></span></div></li>
+        </ul>
+      </div>
+      <div class="cv-col">
+        <div class="section-head"><h2>Education</h2><span class="rule"></span><a class="more" href="CV.pdf" target="_blank" rel="noopener">Full CV (PDF) &rarr;</a></div>
+        <ul class="cv-list">
+          <li><time>2026 – present</time><div><strong>Ph.D. (direct track), Electrical Engineering</strong><span>Tel Aviv University</span></div></li>
+          <li><time>2024 – 2026</time><div><strong>M.Sc., Electrical Engineering</strong><span>Tel Aviv University</span></div></li>
+          <li><time>2020 – 2024</time><div><strong>B.Sc., Applied Mathematics</strong><span>Tel Aviv University</span></div></li>
+        </ul>
+      </div>
     </section>
 
     <footer class="footer">&copy; 2026 Ido Nitzan Hidekel &middot; Last updated: November 2026</footer>
