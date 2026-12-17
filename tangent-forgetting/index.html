@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tangent geometry structures forgetting</title>
+<meta name="claude:search" content="Project page for the ICLR 2027 paper Tangent Geometry Structures Fine-Tuning Forgetting. An animated diagram shows a new task's gradient being carried into old-task function space by the cross-task tangent kernel, and an in-browser toy model lets you change training time, task overlap, kernel movement and protection to watch forgetting concentrate in leading eigendirections. Charts show the paper's language-model ranking, prediction-horizon and intervention results. Like an academic paper website or explainer.">
+<meta name="description" content="Before fine-tuning begins, the tangent geometry at the pre-trained model predicts which capabilities will move. ICLR 2027.">
+<meta property="og:title" content="Tangent Geometry Structures Fine-Tuning Forgetting (ICLR 2027)">
+<meta property="og:description" content="Forgetting has a structure in function space, and you can read it before training. One tangent evaluation ranks which capabilities a fine-tune will damage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d171c);--ink:light-dark(#13242e,#e6eef1);--mute:light-dark(#566a75,#9bb0ba);
+--panel:light-dark(#eef4f6,#14232a);--line:light-dark(#d4e0e5,#25383f);
+--teal:light-dark(#1b5e7a,#5fb3d4);--orange:light-dark(#c9780e,#f0a33a);--crim:light-dark(#b0304a,#ff6b86);
+--deep:#0f3445}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:21px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--teal)}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px 20px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:"Source Serif 4",serif;font-size:18px;margin-right:auto}
+.scroll{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
+.scroll a:hover{color:var(--teal)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.venue{display:inline-block;background:var(--teal);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;border-radius:4px;margin-bottom:18px}
+.authors{color:var(--mute);margin:10px 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;background:none;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.stage{background:var(--deep);border-radius:14px;overflow:hidden;position:relative}
+#hero{display:block;width:100%;aspect-ratio:16/11}
+.stage small{display:block;padding:0 14px 12px;color:#9fc4d3;font-size:13px}
+.tldr{background:var(--deep);color:#e9f3f6}
+.tldr h2{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px 32px;margin-top:10px}
+.fig b{display:block;font-family:"Source Serif 4",serif;font-size:clamp(40px,5vw,58px);line-height:1;color:#fff}
+.fig b em{font-style:normal;color:#ff8aa0}
+.fig span{display:block;color:#b8d2dc;margin-top:8px;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}
+.step{border-top:2px solid var(--ink);padding-top:14px}
+.step h3 i{font-style:normal;color:var(--orange)}
+.eq{background:var(--panel);border-radius:10px;padding:18px 20px;margin:18px 0 26px;overflow-x:auto;font-size:18px}
+.lab{background:var(--panel)}
+.labgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.ctl label{display:block;font-weight:600;font-size:15px;margin:16px 0 2px}
+.ctl label .val{float:right;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctl p{font-size:14px;color:var(--mute);margin:2px 0 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+select{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border-radius:12px;padding:14px 16px 10px}
+.card h4{margin:0 0 4px;font-size:15px}
+.card .note{font-size:13.5px;color:var(--mute);margin:4px 0 0}
+.card svg{display:block;width:100%;height:250px;overflow:visible}
+.read{font-variant-numeric:tabular-nums;font-weight:600}
+.small{font-size:14px;color:var(--mute)}
+.chart svg{display:block;width:100%;overflow:visible}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;margin:4px 0 14px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bars{display:grid;gap:7px}
+.brow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14.5px}
+.track{position:relative;height:22px;background:var(--panel);border-radius:4px}
+.fill{position:absolute;top:0;bottom:0;border-radius:4px}
+.brow .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+pre{background:var(--panel);border-radius:10px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0}
+.copy{float:right;margin-bottom:8px}
+.stage .cv{position:relative;container-type:inline-size}
+.ov{position:absolute;inset:0;pointer-events:none;color:#e9f3f6}
+.ov div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:max(11px,2.15cqw);text-align:center}
+.ov .k{font-size:max(14px,3.5cqw);color:#fff}
+.ov .h{color:#9fc4d3}.ov .o{color:#f6c983}.ov .r{color:#ff9fb1}
+.ov .eqn{font-size:max(12px,2.9cqw)}
+.seg.vert{display:grid;width:100%}.seg.vert button{text-align:left;border-top:1px solid var(--line)}.seg.vert button:first-child{border-top:0}
+footer{background:var(--deep);color:#b8d2dc;font-size:14px}
+footer a{color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px 48px}
+.big{font-family:"Source Serif 4",serif;font-size:44px;line-height:1;color:var(--crim)}
+.abstract p{max-width:none}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.labgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.panels{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px;font-size:13.5px}nav b{font-size:16px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="wrap"><b>Tangent geometry &amp; forgetting</b>
+<div class="scroll"><a href="#idea">Idea</a><a href="#lab">Interactive</a><a href="#llm">Results</a><a href="#horizon">Horizon</a><a href="#protect">Protection</a><a href="#cite">Cite</a></div></div></nav>
+
+<header class="band"><div class="wrap hero">
+<div>
+<span class="venue">ICLR 2027</span>
+<h1>Tangent Geometry Structures Fine-Tuning Forgetting</h1>
+<p class="authors" id="authors">Ido Nitzan Hidekel, Dan Raviv · Tel Aviv University</p>
+<p>Before you fine-tune, can you tell which of a model's capabilities will be hurt? We show that forgetting has a structure in function space, and that one look at the tangent geometry of the pre-trained model ranks what will move.</p>
+<div class="btns">
+<a class="btn pri" href="https://openreview.net/pdf?id=0Fw0Nldv3W">Paper (PDF)</a>
+<a class="btn" href="https://openreview.net/forum?id=0Fw0Nldv3W">OpenReview</a>
+<a class="btn" href="#cite">BibTeX</a>
+</div>
+</div>
+<div class="stage" aria-label="Animated diagram: task-B forcing passes through the cross-task kernel K_AB and moves task-A outputs, concentrating in the leading eigendirections of K_AA">
+<div class="cv"><canvas id="hero"></canvas><div class="ov" id="ov"></div></div><small>Read once at $\theta_A$, before any parameter update</small>
+</div>
+</div></header>
+
+<section class="band tldr"><div class="wrap">
+<h2>One tangent evaluation predicts what a fine-tune will damage</h2>
+<div class="figs">
+<div class="fig"><b>+0.79</b><span>Mean Spearman $\rho$ ranking held-out MMLU capability change on three model families never used in development (49 of 50 cells positive)</span></div>
+<div class="fig"><b>18<em>/18</em></b><span>Configurations where transport beats cosine gradient similarity, even with the cosine's sign aligned</span></div>
+<div class="fig"><b>~10<em>/200</em></b><span>Eigendirections of $K_{AA}$ carrying 90% of realised forgetting on Split-CIFAR-10</span></div>
+<div class="fig"><b>79.8<em>%</em></b><span>Of cross-entropy damage removed by anchoring the top eigenspace, against 32.8% for the bottom one at the same rank</span></div>
+</div>
+</div></section>
+
+<section class="band" id="idea"><div class="wrap">
+<h2>Forgetting is transport through a cross-task kernel</h2>
+<p>Track the old task A through its outputs, not its parameters. Under gradient flow on task B, the chain rule gives an exact identity with no width or linearisation assumption:</p>
+<div class="eq">$$\Delta z_A(T) \;=\; -\int_0^T K_{AB}(t)\,g_B(t)\,dt,\qquad K_{AB}=J_AJ_B^{\top},\quad g_B=\nabla_{z_B}\ell .$$</div>
+<div class="cols">
+<div class="step"><h3><i>Forcing.</i> What the new task pushes</h3><p>The task-$B$ loss enters only through its logit-space gradient $g_B=\nabla_{z_B}\ell$, a signed force on task-$B$ outputs. For cross-entropy, $g_i=p_i-e_{y_i}$.</p></div>
+<div class="step"><h3><i>Transport.</i> How it reaches old outputs</h3><p>$K_{AB}=J_AJ_B^{\top}$ carries that force into task-$A$ function space. Under preconditioned descent $\dot\theta=-P\nabla_\theta L$ the identity holds in the optimizer's metric, with $K_{AB}^{P}=J_APJ_B^{\top}$.</p></div>
+<div class="step"><h3><i>Structure.</i> Where it lands</h3><p>In the eigenbasis of $K_{AA}=J_AJ_A^{\top}$ the drift is strongly anisotropic. It concentrates in a few leading directions, the vulnerable subspace $P_k$.</p></div>
+</div>
+<p style="margin-top:22px">Evaluate the kernel once at $\theta_A$ and you have a <b>pre-adaptation forecast</b>. For cross-entropy, minimising the ridge Gauss–Newton model of task $B$ gives</p>
+<div class="eq">$$\Delta z_A^{\mathrm{GN}} \;=\; -K_{AB}\,\big(H_BK_{BB}+\lambda I\big)^{-1}g_B ,$$</div>
+<p>with $H_B$ the block-diagonal softmax Hessian. At language-model scale, scalarising by a capability's own loss gradient gives a score that costs about one gradient per capability:</p>
+<div class="eq">$$s_i \;=\; -\big\langle J_{A_i}^{\top}g_{A_i},\; J_B^{\top}g_B\big\rangle .$$</div>
+<p>It keeps the gradient magnitude that cosine similarity normalises away.</p>
+</div></section>
+
+<section class="band lab" id="lab"><div class="wrap">
+<h2>Try it: watch forgetting take shape</h2>
+<p>A small linear model runs in your browser. Twenty old-task outputs share parameters with a twelve-output new task, and you train on the new task. The forecast $\Delta\hat z_A=-K_{AB}K_{BB}^{+}\big(I-e^{-K_{BB}T}\big)r_B(0)$ is computed once at $\theta_A$. The realised run uses the kernel as it moves.</p>
+<div class="labgrid">
+<div class="ctl">
+<label for="sT">Fine-tuning time $T$ <span class="val" id="vT"></span></label>
+<input id="sT" type="range" min="0.05" max="4" step="0.05" value="1.5">
+<label for="sO">Task overlap <span class="val" id="vO"></span></label>
+<input id="sO" type="range" min="0" max="1" step="0.05" value="0.8">
+<p>How much of $J_B$'s row space lies in directions $J_A$ uses.</p>
+<label for="sR">Kernel movement (feature learning) <span class="val" id="vR"></span></label>
+<input id="sR" type="range" min="0" max="1" step="0.05" value="0.25">
+<p>Rotates task $A$'s tangent features, so $K_{AB}(t)\neq K_{AB}(0)$. At 0 the forecast is exact.</p>
+<label id="lP">Protection during training</label>
+<div class="seg vert" role="radiogroup" aria-labelledby="lP" id="sP"><button data-v="none" aria-pressed="false">None</button><button data-v="top" aria-pressed="true">Top-$k$ of $K_{AA}$</button><button data-v="rand">Random $k$-dim</button><button data-v="bot">Bottom-$k$ of $K_{AA}$</button></div>
+<label for="sK">Protected rank $k$ <span class="val" id="vK"></span></label>
+<input id="sK" type="range" min="1" max="10" step="1" value="3">
+<p class="small" style="margin-top:14px">Toy model for intuition; the paper's numbers are in the sections below.</p>
+</div>
+<div class="panels">
+<div class="card"><h4>Where the drift lands</h4><svg id="rose" role="img" aria-label="Rose plot of K_AA eigendirections with drift energy"></svg><p class="note">Spokes are eigenvectors $u_i$ of $K_{AA}$, length $\propto\lambda_i$. Petals show realised energy $(u_i^{\top}\Delta z_A)^2$. Rings mark protected directions.</p></div>
+<div class="card"><h4>Cumulative drift energy in the $K_{AA}$ basis</h4><svg id="cum" role="img" aria-label="Cumulative energy of drift by eigenmode"></svg><p class="note"><span class="read" id="r90"></span></p></div>
+<div class="card"><h4>Forecast $\Delta\hat z_A$ vs realised $\Delta z_A$, per output</h4><svg id="sc" role="img" aria-label="Scatter of forecast against realised change"></svg><p class="note">Spearman $\rho$ = <span class="read" id="rho"></span> · drift cosine = <span class="read" id="cosv"></span></p></div>
+<div class="card"><h4>Spearman $\rho$ over training time</h4><svg id="hz" role="img" aria-label="Spearman over training time"></svg><p class="note">As the kernel moves away from $\theta_A$, the forecast expires. Increase kernel movement to see it.</p></div>
+<div class="card" style="grid-column:1/-1"><h4>Forgetting $\|\Delta z_A(T)\|$ under each protection</h4><div class="bars" id="protbars" style="margin:10px 0 6px"></div><p class="note">Penalty $\frac{\mu}{k}\big\|U_k^{\top}(z_A-z_A^{\mathrm{ref}})\big\|^2$ with the same $k$ and $\mu$ for every arm; only $U_k$ differs.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="filters"><div class="wrap two">
+<div>
+<h2>Curvature flips the spectral filter</h2>
+<p>The curvature-free and the Gauss–Newton operators differ only inside one inverse:</p>
+<div class="eq">$$T_{\mathrm{lazy}}=K_{AB}(K_{BB}+\lambda I)^{-1},\qquad T_{\mathrm{GN}}=K_{AB}(H_BK_{BB}+\lambda I)^{-1}.$$</div>
+<p>With $J_B=U\Sigma V^{\top}$, $T_{\mathrm{lazy}}=J_AV\operatorname{diag}\!\big(\tfrac{\sigma_i}{\sigma_i^2+\lambda}\big)U^{\top}$: a non-monotone filter that peaks at $\sigma=\sqrt{\lambda}$ and whitens the large singular directions. In the confident limit $H_B\to 0$, $T_{\mathrm{GN}}\to\lambda^{-1}K_{AB}$, whose filter $\sigma/\lambda$ is monotone.</p>
+<p>On five frozen backbones the curvature-aware operator is 1.4–1.7× narrower in stable rank and predicts realised drift better than the lazy one, even when that one gets an oracle scalar ridge.</p>
+<label for="sL" style="font-weight:600">Ridge $\lambda$ = <span id="vL" class="read"></span></label>
+<input id="sL" type="range" min="0.05" max="2" step="0.05" value="0.5">
+</div>
+<div class="chart"><div class="legend"><span><i style="background:var(--teal)"></i>lazy $\sigma/(\sigma^2+\lambda)$</span><span><i style="background:var(--crim)"></i>confident $\sigma/\lambda$</span><span>dashed: $\sigma=\sqrt{\lambda}$</span></div><svg id="filt" height="300" role="img" aria-label="Spectral filter curves"></svg><p class="small">Horizontal axis: singular value $\sigma$ of $J_B$. Each curve is scaled to its own maximum on this range, to compare shapes.</p></div>
+</div></section>
+
+<section class="band" id="frozen" style="background:var(--panel)"><div class="wrap">
+<h2>Frozen backbones: the forecast points where the drift goes</h2>
+<p>Split-CIFAR-100, cross-entropy, 3 seeds, $\lambda=1$ fixed in advance. Drift cosine compares predicted and realised directions of output change. The oracle replaces $H_B$ by the best scalar $\alpha I$ fitted after the fact.</p>
+<div class="tablewrap"><table class="stack"><thead><tr><th>Backbone</th><th>Forecast</th><th>Oracle scalar</th><th>Random</th><th>Stable rank, forecast</th><th>Stable rank, lazy</th></tr></thead><tbody id="t1"></tbody></table></div>
+</div></section>
+
+<section class="band" id="llm"><div class="wrap">
+<h2>Language models: the ranking transfers to unseen families</h2>
+<p>LoRA fine-tuning toward mathematics or computer-science MMLU subjects; we score 20 held-out MMLU subjects before training and compare with the realised change in cross-entropy after four steps (Spearman $\rho$, 5 seeds). The protocol was frozen on Qwen2.5 and applied unchanged to Llama-3.2, Mistral-7B and Phi-3.5.</p>
+<div class="seg" role="group" aria-label="Gradient similarity sign"><button id="g0" aria-pressed="true">Gradient similarity, conventional sign</button><button id="g1" aria-pressed="false">Sign-aligned</button></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Transport forecast (ours)</span><span><i style="background:var(--orange)"></i>Gradient similarity (cosine)</span></div>
+<div class="bars" id="llmbars"></div>
+<p class="small" style="margin-top:12px">Rows below the line are model families held out from development. Values from Table 10.</p>
+<div class="cols" style="margin-top:30px">
+<div><div class="big">0.711</div><p>Precision@5 for finding the five most-damaged subjects, against 0.25 by chance and 0.536 for sign-flipped gradient similarity.</p></div>
+<div><div class="big">0.99</div><p>Final-step Spearman (0.988–0.997) on Pythia-1.4B, where 200 LoRA steps toward QQP, RTE or QNLI cost up to 29 accuracy points on SST-2.</p></div>
+<div><div class="big">23/25</div><p>Held-out cells where adding the Adam preconditioner improves the one-step forecast under AdamW. Under SGD it helps in 1 of 25, and permuting the preconditioner removes the gain.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="horizon" style="background:var(--panel)"><div class="wrap two">
+<div>
+<h2>The forecast expires because the geometry moves</h2>
+<p>Split the forecast error along the real run into a geometry term and a forcing term:</p>
+<div class="eq" style="font-size:15px;background:var(--bg)">$$\begin{aligned}\Delta z_A(T)-\Delta\hat z_A(T)=&-\underbrace{\int_0^T\!\big(K_{AB}(t)-K_{AB}(0)\big)\,g_B(t)\,dt}_{\text{geometry}}\\[2pt]&-\underbrace{K_{AB}(0)\!\int_0^T\!\big(g_B(t)-g_B(0)\big)\,dt}_{\text{forcing}}\end{aligned}$$</div>
+<p>Updating only the forcing changes nothing. Updating only the kernel restores the ranking. Refreshing the geometry along the run keeps it at 0.86–0.91 through 32 steps (Qwen2.5-1.5B, SGD, Table 14).</p>
+</div>
+<div class="chart"><div class="legend" id="hzleg"></div><svg id="t14" height="320" role="img" aria-label="Spearman by adaptation step for four predictors"></svg></div>
+</div></section>
+
+<section class="band" id="protect"><div class="wrap">
+<h2>Protecting the vulnerable subspace reduces forgetting</h2>
+<p>If the tangent geometry finds the directions that carry interference, constraining them should help. We anchor the top-$k$ eigenspace of $K_{AA}$ with a spectral output-space penalty and change nothing but the protected subspace:</p>
+<div class="eq">$$\mathcal L=\mathcal L_{\text{new}}(\theta)+\frac{\mu}{k}\sum_{\tau}\Big\|U_k^{(\tau)\top}\big(z(\theta,X_\tau)-z^{\mathrm{ref}}_\tau\big)\Big\|^2 .$$</div>
+<div class="two">
+<div><h3>Share of damage removed</h3><p class="small">Qwen2.5-1.5B, held-out MMLU $\Delta\mathrm{CE}$ at 64 steps, $k=112$, $\mu=0.01$, 12 configuration–seed pairs (Table 9).</p><div class="bars" id="t9"></div></div>
+<div><h3>Same rank, same curvature</h3><p class="small">Every arm adds equal penalty curvature; only the subspace differs (Table 4).</p><div class="seg" role="group" aria-label="Rank"><button id="k8" aria-pressed="true">$k=8$</button><button id="k16" aria-pressed="false">$k=16$</button></div><div class="bars" id="t4"></div></div>
+</div>
+<h3 style="margin-top:36px">Where fine-tuning destroys accuracy</h3>
+<p class="small">Pythia-1.4B, task $A$ = SST-2, LoRA $r=16$, task $B$ trained for 200 SGD steps. Accuracy points recovered against the unprotected run (5 seeds, Table 5).</p>
+<div class="tablewrap"><table class="stack"><thead><tr><th>Arm</th><th>RTE</th><th>QNLI</th><th>QQP</th></tr></thead><tbody id="t5"></tbody></table></div>
+</div></section>
+
+<section class="band abstract" style="background:var(--panel)"><div class="wrap">
+<h2>Abstract</h2>
+<p>Fine-tuning can degrade capabilities that a model acquired before adaptation, but it is usually unclear before training which capabilities will be affected. We study this problem in the model's local tangent space and show that forgetting has a structured geometry there. Under gradient flow, the change in old-task outputs admits an exact decomposition: the new-task loss gradient is transported into the old-task function space through the cross-task tangent kernel $K_{AB}$. This identity separates the forcing induced by the incoming task from the geometry through which it affects existing outputs. In small-output regimes, the resulting forgetting drift is strongly anisotropic and concentrates along leading eigendirections of the old-task kernel $K_{AA}$. This structure suggests a pre-adaptation diagnostic: evaluate the tangent geometry once, before any parameter update, and use it to rank which outputs or capabilities are most likely to move. We test this prediction across vision models and four language-model families. For LoRA fine-tuning of language models, the resulting unnormalised cross-task gradient score ranks held-out capability changes before training, including on three model families not used during development. Cosine-normalised gradient similarity, even with its sign aligned to the score, ranks them less accurately in every configuration, indicating that the gradient magnitude removed by normalization contains information relevant to interference. The tangent-space formulation also predicts an optimizer dependence: incorporating the AdamW preconditioner improves the one-step prediction under AdamW but not under SGD, as confirmed by permutation controls. For frozen representations, we further derive a Gauss–Newton correction for cross-entropy. The curvature-aware operator predicts realised output drift better than a curvature-free predictor even when the latter is given an oracle scalar ridge parameter. When representations are allowed to change, the tangent kernel rotates and the quality of a pre-adaptation predictor degrades with training, giving it a measurable validity horizon. Finally, constraining the vulnerable eigenspace identified by the tangent geometry reduces forgetting in vision models and cross-entropy degradation in language models. Our results characterize forgetting as a structured, locally predictable phenomenon in function space. The proposed diagnostic predicts relative vulnerability rather than forgetting magnitude, and is most reliable over short adaptations for which the local tangent geometry remains informative.</p>
+</div></section>
+
+<section class="band" id="cite"><div class="wrap">
+<h2>Cite</h2>
+<button class="btn copy" id="copy">Copy BibTeX</button>
+<pre id="bib">@inproceedings{tangentforgetting2027,
+  title     = {Tangent Geometry Structures Fine-Tuning Forgetting},
+  author    = {Hidekel, Ido Nitzan and Raviv, Dan},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+</div></section>
+
+<footer class="band"><div class="wrap"><p>Tangent Geometry Structures Fine-Tuning Forgetting · ICLR 2027. Interactive panels run a toy linear model in your browser; every number outside them is from the paper.</p></div></footer>
+
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KD=[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}];
+const tex=s=>{try{return s.replace(/\$([^$]+)\$/g,(m,x)=>katex.renderToString(x,{throwOnError:false}))}catch(e){return s}};
+const OV=[['h',.16,.1,'Task-$B$ forcing $g_B$'],['h',.45,.1,'Tangent geometry at $\\theta_A$'],['h',.8,.1,'Task-$A$ function space'],['k',.45,.44,'$K_{AB}=J_AJ_B^{\\top}$'],['h',.45,.55,'transport operator'],['r',.84,.22,'$\\Delta z_A$'],['h',.8,.76,'eigendirections of $K_{AA}$'],['eqn',.42,.87,'$\\Delta z_A(T)=-\\int_0^T K_{AB}(t)\\,g_B(t)\\,dt$']];
+$('ov').innerHTML=OV.map(([c,x,y,t],i)=>`<div class="${c}" id="ov${i}" style="left:${x*100}%;top:${y*100}%">${tex(t)}</div>`).join('');
+try{renderMathInElement(document.body,{delimiters:KD,ignoredClasses:['ov']})}catch(e){}
+
+/* ---------- hero animation ---------- */
+const hc=$('hero'),hx=hc.getContext('2d');
+const HB=[.55,-.3,.85,-.6,.35,.7,-.45];
+let t0=performance.now();
+function sizeHero(){const r=hc.getBoundingClientRect(),d=devicePixelRatio||1;hc.width=r.width*d;hc.height=r.height*d;hx.setTransform(d,0,0,d,0,0)}
+function drawHero(now){
+ const W=hc.clientWidth,H=hc.clientHeight;if(!W)return;
+ const t=reduce?5.5:((now-t0)/1000)%9, ph=Math.min(1,t/6);
+ hx.clearRect(0,0,W,H);
+ const s=W/640, f=n=>`${n*s}px Inter,sans-serif`;
+ // left: forcing bars
+ const lx=W*.05,lw=W*.2,cy=H*.48,bh=H*.46;
+ hx.strokeStyle='#5a7f8f';hx.lineWidth=1;hx.beginPath();hx.moveTo(lx+lw/2,cy-bh/2);hx.lineTo(lx+lw/2,cy+bh/2);hx.stroke();
+ HB.forEach((v,i)=>{const y=cy-bh/2+(i+.5)*bh/HB.length,pulse=1+.08*Math.sin(t*3+i);
+  hx.fillStyle='#f0a33a';hx.fillRect(lx+lw/2,y-5*s,v*lw/2*pulse,10*s)});
+ // middle kernel box
+ const mx=W*.33,mw=W*.24,mh=H*.36,my=cy-mh/2;
+ hx.fillStyle='#163f52';hx.strokeStyle='#5fb3d4';hx.lineWidth=2*s;
+ hx.beginPath();hx.roundRect(mx,my,mw,mh,12*s);hx.fill();hx.stroke();
+ // right rose
+ const rx=W*.8,ry=cy,R=Math.min(W*.17,H*.38),N=16;
+ const lead=[0,1,2];
+ const ang=i=>-Math.PI/2+(i-1)*2*Math.PI/N;
+ // vulnerable wedge
+ hx.fillStyle=`rgba(255,107,134,${.12+.2*ph})`;hx.beginPath();hx.moveTo(rx,ry);hx.arc(rx,ry,R*1.02,ang(-.5),ang(2.5));hx.closePath();hx.fill();
+ for(let i=0;i<N;i++){const L=R*(.35+.65*Math.pow(.84,i)),a=ang(i);
+  hx.strokeStyle=i<3?'#ff9fb1':'#4f7584';hx.lineWidth=(i<3?2.2:1.2)*s;
+  hx.beginPath();hx.moveTo(rx,ry);hx.lineTo(rx+L*Math.cos(a),ry+L*Math.sin(a));hx.stroke()}
+ // drift energy petals
+ for(let i=0;i<N;i++){const e=Math.pow(.55,i)*ph,a=ang(i),L=R*.95*Math.sqrt(e);if(L<1)continue;
+  hx.fillStyle='rgba(255,107,134,.75)';hx.beginPath();hx.moveTo(rx,ry);hx.arc(rx,ry,L,a-.13,a+.13);hx.closePath();hx.fill()}
+ // drift arrow
+ const da=ang(.9),dl=R*.92*ph;
+ if(dl>4){hx.strokeStyle='#fff';hx.fillStyle='#fff';hx.lineWidth=3*s;hx.beginPath();hx.moveTo(rx,ry);const ex=rx+dl*Math.cos(da),ey=ry+dl*Math.sin(da);hx.lineTo(ex,ey);hx.stroke();
+  hx.beginPath();hx.moveTo(ex+9*s*Math.cos(da),ey+9*s*Math.sin(da));hx.lineTo(ex+9*s*Math.cos(da+2.4),ey+9*s*Math.sin(da+2.4));hx.lineTo(ex+9*s*Math.cos(da-2.4),ey+9*s*Math.sin(da-2.4));hx.fill();}
+ const o5=$('ov5');if(o5)o5.style.opacity=ph;
+ hx.fillStyle='#ff9fb1';hx.font=f(12);hx.textAlign='right';hx.fillText('vulnerable',rx-R*.42,ry-R*.78);hx.fillText('subspace',rx-R*.42,ry-R*.78+14*s);hx.textAlign='left';
+ // particles
+ for(let k=0;k<26;k++){const u=((t*.35+k/26)%1);let x,y,c;
+  const b=HB[k%HB.length],y0=cy-bh/2+((k%HB.length)+.5)*bh/HB.length;
+  if(u<.45){const q=u/.45;x=lx+lw/2+b*lw/2+(mx-(lx+lw/2+b*lw/2))*q;y=y0+(cy-y0)*q*q;c='#f0a33a'}
+  else if(u<.55){x=mx+mw*((u-.45)/.1);y=cy+mh*.4;c='#bfe6f5'}
+  else{const q=(u-.55)/.45,tx=rx+R*.7*Math.cos(da),ty=ry+R*.7*Math.sin(da);x=mx+mw+(tx-mx-mw)*q;y=cy+(ty-cy)*q*q;c='#ff8aa0'}
+  hx.fillStyle=c;hx.globalAlpha=.85;hx.beginPath();hx.arc(x,y,2.6*s,0,7);hx.fill();hx.globalAlpha=1}
+ // arrows between
+ hx.strokeStyle='#5a7f8f';hx.lineWidth=1.5*s;hx.setLineDash([4*s,4*s]);
+ hx.beginPath();hx.moveTo(lx+lw+6*s,cy);hx.lineTo(mx-6*s,cy);hx.moveTo(mx+mw+6*s,cy);hx.lineTo(rx-R-10*s,cy);hx.stroke();hx.setLineDash([]);
+}
+function loop(now){drawHero(now);if(!reduce)requestAnimationFrame(loop)}
+const heroRO=new ResizeObserver(()=>{sizeHero();drawHero(performance.now())});heroRO.observe(hc);
+requestAnimationFrame(loop);
+
+/* ---------- toy model ---------- */
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const randn=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+const P=64,MA=20,MB=12;
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+function orth(n,d){const vs=[];for(let i=0;i<n;i++){let v=Array.from({length:d},randn);for(const u of vs){const c=dot(v,u);v=v.map((x,j)=>x-c*u[j])}const nr=Math.hypot(...v);vs.push(v.map(x=>x/nr))}return vs}
+const Q=orth(P,P),UA=orth(MA,MA),VB=orth(MB,MB);
+const a=Array.from({length:MA},(_,i)=>2.0*Math.pow(.8,i)+.06);
+const Rmix=Array.from({length:MB},()=>Array.from({length:MA},(_,i)=>randn()*Math.pow(.85,i)));
+const r0=Array.from({length:MB},randn);
+const pairs=Array.from({length:MA},()=>rnd()*2*Math.PI);
+const randBasis=orth(MA,MA);
+// J_A(t): rows i=0..MA-1 ; J_A = sum_i a_i U_i q_i^T with U rotated by angle in planes (i, MA-1-i)
+function JA(rot){
+ const U=UA.map(u=>u.slice());
+ for(let i=0;i<MA/2;i++){const j=MA-1-i,th=rot*(.6+.4*Math.sin(pairs[i])),c=Math.cos(th),s=Math.sin(th);const ui=U[i],uj=U[j];U[i]=ui.map((x,k)=>c*x+s*uj[k]);U[j]=uj.map((x,k)=>-s*ui[k]+c*x)}
+ const J=Array.from({length:MA},()=>new Float64Array(P));
+ for(let i=0;i<MA;i++)for(let r=0;r<MA;r++){const w=a[i]*U[i][r];if(w)for(let p=0;p<P;p++)J[r][p]+=w*Q[i][p]}
+ return J}
+function JB(ov){
+ const J=Array.from({length:MB},()=>new Float64Array(P)),s=Math.sqrt(1-ov*ov);
+ for(let j=0;j<MB;j++){let q=new Float64Array(P);for(let i=0;i<MA;i++)for(let p=0;p<P;p++)q[p]+=Rmix[j][i]*Q[i][p];const n=Math.hypot(...q);
+  for(let p=0;p<P;p++)q[p]=ov*q[p]/n+s*Q[MA+j][p];
+  const b=1.1*Math.pow(.9,j);for(let r=0;r<MB;r++){const w=b*VB[j][r];for(let p=0;p<P;p++)J[r][p]+=w*q[p]}}
+ return J}
+const mv=(J,x)=>J.map(row=>dot(row,x));
+const mtv=(J,y)=>{const o=new Float64Array(P);J.forEach((row,r)=>{if(y[r])for(let p=0;p<P;p++)o[p]+=y[r]*row[p]});return o};
+function run(T,ov,rotK,prot,k){
+ const steps=160,dt=T/steps,Jb=JB(ov),J0=JA(0);
+ let basis=null;if(prot==='top')basis=UA.slice(0,k);else if(prot==='bot')basis=UA.slice(MA-k);else if(prot==='rand')basis=randBasis.slice(0,k);
+ const mu=6;
+ let th=new Float64Array(P),thF=new Float64Array(P);
+ let dz=new Float64Array(MA),dzF=new Float64Array(MA);const hist=[];
+ for(let s=0;s<steps;s++){
+  const tt=s*dt,Ja=rotK?JA(rotK*tt*.9):J0;
+  const rB=mv(Jb,th).map((v,i)=>v+r0[i]);
+  let gB=mtv(Jb,rB);
+  if(basis){const pz=new Float64Array(MA);basis.forEach(u=>{const c=dot(u,dz);u.forEach((x,i)=>pz[i]+=c*x)});const g2=mtv(Ja,pz);for(let p=0;p<P;p++)gB[p]+=mu/k*2*g2[p]}
+  const d=gB.map(x=>-x*dt);const dzs=mv(Ja,d);for(let i=0;i<MA;i++)dz[i]+=dzs[i];for(let p=0;p<P;p++)th[p]+=d[p];
+  const rF=mv(Jb,thF).map((v,i)=>v+r0[i]),dF=mtv(Jb,rF).map(x=>-x*dt),dzFs=mv(J0,dF);for(let i=0;i<MA;i++)dzF[i]+=dzFs[i];for(let p=0;p<P;p++)thF[p]+=dF[p];
+  if(s%8==7)hist.push([tt+dt,Array.from(dz),Array.from(dzF)]);
+ }
+ return {dz:Array.from(dz),dzF:Array.from(dzF),hist}}
+function rank(v){const ix=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=new Array(v.length);ix.forEach((p,k)=>r[p[1]]=k);return r}
+function spear(x,y){const a=rank(x),b=rank(y),n=x.length,ma=(n-1)/2;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-ma);sa+=(a[i]-ma)**2;sb+=(b[i]-ma)**2}return s/Math.sqrt(sa*sb)}
+const cosf=(x,y)=>dot(x,y)/(Math.hypot(...x)*Math.hypot(...y)+1e-12);
+const energy=dz=>UA.map(u=>dot(u,dz)**2);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e};
+const txt=(x,y,s,at={})=>{const e=el('text',{x,y,'font-size':12.5,fill:'var(--mute)',...at});e.textContent=s;return e};
+let state={};
+function compute(){
+ const T=+$('sT').value,ov=+$('sO').value,rk=+$('sR').value,pr=$('sP').querySelector('[aria-pressed=true]').dataset.v,k=+$('sK').value;
+ $('vT').textContent=T.toFixed(2);$('vO').textContent=ov.toFixed(2);$('vR').textContent=rk.toFixed(2);$('vK').textContent=k;
+ $('sK').disabled=pr==='none';
+ const base=run(T,ov,rk,'none',k);
+ const outs={none:base};
+ for(const m of ['top','rand','bot'])outs[m]=run(T,ov,rk,m,k);
+ state={T,ov,rk,pr,k,base,outs,cur:outs[pr]};draw()}
+function draw(){
+ if(!state.base)return;
+ drawRose();drawCum();drawSc();drawHz();drawProt()}
+function frame(svg){svg.replaceChildren();const w=svg.clientWidth||300,h=svg.clientHeight||250;return [w,h]}
+function drawRose(){
+ const svg=$('rose'),[w,h]=frame(svg),cx=w/2,cy=h/2+4,R=Math.min(w,h)/2-18;
+ const e=energy(state.cur.dz),eb=energy(state.base.dz),em=Math.max(...eb,1e-12);
+ const ang=i=>-Math.PI/2+i*2*Math.PI/MA;
+ svg.append(el('circle',{cx,cy,r:R,fill:'none',stroke:'var(--line)'}));
+ for(let i=0;i<MA;i++){const L=R*a[i]/a[0],an=ang(i);
+  svg.append(el('line',{x1:cx,y1:cy,x2:cx+L*Math.cos(an),y2:cy+L*Math.sin(an),stroke:'var(--teal)','stroke-width':i<3?2.4:1.3,opacity:.85}));
+  const rr=R*Math.sqrt(e[i]/em);if(rr>.5){const a1=an-.12,a2=an+.12;
+   svg.append(el('path',{d:`M${cx},${cy}L${cx+rr*Math.cos(a1)},${cy+rr*Math.sin(a1)}A${rr},${rr} 0 0 1 ${cx+rr*Math.cos(a2)},${cy+rr*Math.sin(a2)}Z`,fill:'var(--crim)',opacity:.78}))}
+ }
+ if(state.pr==='top'||state.pr==='bot'){const idx=state.pr==='top'?[...Array(state.k).keys()]:[...Array(state.k).keys()].map(i=>MA-1-i);
+  idx.forEach(i=>{const an=ang(i),L=R*a[i]/a[0];svg.append(el('circle',{cx:cx+L*Math.cos(an),cy:cy+L*Math.sin(an),r:5,fill:'var(--bg)',stroke:'var(--orange)','stroke-width':2.5}))})}
+ svg.append(txt(cx+6,cy-R+12,'leading',{fill:'var(--teal)'}));
+}
+function axes(svg,w,h,m,xl,yl){svg.append(el('line',{x1:m.l,y1:h-m.b,x2:w-m.r,y2:h-m.b,stroke:'var(--line)'}),el('line',{x1:m.l,y1:m.t,x2:m.l,y2:h-m.b,stroke:'var(--line)'}));
+ svg.append(txt((m.l+w-m.r)/2,h-4,xl,{'text-anchor':'middle'}));const y=txt(12,(m.t+h-m.b)/2,yl,{'text-anchor':'middle',transform:`rotate(-90 12 ${(m.t+h-m.b)/2})`});svg.append(y)}
+function drawCum(){
+ const svg=$('cum'),[w,h]=frame(svg),m={l:40,r:10,t:10,b:34};
+ const e=energy(state.base.dz),tot=e.reduce((s,v)=>s+v,0)||1;let c=0;const cum=e.map(v=>(c+=v)/tot);
+ const X=i=>m.l+(w-m.l-m.r)*i/MA,Y=v=>h-m.b-(h-m.t-m.b)*v;
+ axes(svg,w,h,m,'eigenmode (descending eigenvalue)','cumulative share');
+ [0,.5,.9,1].forEach(v=>{svg.append(el('line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-dasharray':v==.9?'4 4':''}));svg.append(txt(m.l-6,Y(v)+4,v.toFixed(1),{'text-anchor':'end'}))});
+ svg.append(el('path',{d:`M${X(0)},${Y(0)}L${X(MA)},${Y(1)}`,stroke:'var(--mute)','stroke-dasharray':'2 4',fill:'none'}));
+ svg.append(txt(X(MA*.62),Y(.42),'random basis',{}));
+ svg.append(el('path',{d:'M'+[[0,0],...cum.map((v,i)=>[i+1,v])].map(([i,v])=>`${X(i)},${Y(v)}`).join('L'),stroke:'var(--crim)','stroke-width':2.5,fill:'none'}));
+ const k90=cum.findIndex(v=>v>=.9)+1;
+ $('r90').textContent=`${k90} of ${MA} directions hold 90% of the drift`;
+}
+function drawSc(){
+ const svg=$('sc'),[w,h]=frame(svg),m={l:40,r:10,t:10,b:34};
+ const x=state.base.dzF,y=state.base.dz,mx=Math.max(...x.map(Math.abs),...y.map(Math.abs),1e-9)*1.1;
+ const X=v=>m.l+(w-m.l-m.r)*(v+mx)/(2*mx),Y=v=>h-m.b-(h-m.t-m.b)*(v+mx)/(2*mx);
+ axes(svg,w,h,m,'forecast','realised');
+ svg.append(el('line',{x1:X(-mx),y1:Y(-mx),x2:X(mx),y2:Y(mx),stroke:'var(--line)','stroke-dasharray':'4 4'}));
+ x.forEach((v,i)=>svg.append(el('circle',{cx:X(v),cy:Y(y[i]),r:5,fill:'var(--teal)',opacity:.85})));
+ $('rho').textContent=spear(x,y).toFixed(2);$('cosv').textContent=cosf(x,y).toFixed(2);
+}
+function drawHz(){
+ const svg=$('hz'),[w,h]=frame(svg),m={l:40,r:10,t:10,b:34};
+ const H=state.base.hist,T=state.T,X=t=>m.l+(w-m.l-m.r)*t/T,Y=v=>h-m.b-(h-m.t-m.b)*(v+1)/2;
+ axes(svg,w,h,m,'training time','rank correlation');
+ [-1,0,1].forEach(v=>{svg.append(el('line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:'var(--line)'}));svg.append(txt(m.l-6,Y(v)+4,v,{'text-anchor':'end'}))});
+ const pts=H.map(([t,d,f])=>[t,spear(f,d)]);
+ svg.append(el('path',{d:'M'+pts.map(([t,v])=>`${X(t)},${Y(v)}`).join('L'),stroke:'var(--teal)','stroke-width':2.5,fill:'none'}));
+}
+function drawProt(){
+ const o=state.outs,n=m=>Math.hypot(...o[m].dz),mx=n('none')||1;
+ const rows=[['No protection','none','var(--mute)'],[`Top-$${state.k}$ of $K_{AA}$`,'top','var(--teal)'],[`Random $${state.k}$-dim`,'rand','var(--orange)'],[`Bottom-$${state.k}$ of $K_{AA}$`,'bot','var(--crim)']];
+ $('protbars').innerHTML=rows.map(([l,m,c])=>`<div class="brow"><span>${tex(l)}</span><div class="track"><div class="fill" style="left:0;width:${(100*n(m)/mx).toFixed(1)}%;background:${c};opacity:${m===state.pr?1:.55}"></div></div><span class="v">${(100*n(m)/mx).toFixed(0)}%</span></div>`).join('');
+}
+['sT','sO','sR','sK'].forEach(id=>$(id).addEventListener('input',compute));
+$('sP').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('sP').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));compute()}));
+compute();
+const toyRO=new ResizeObserver(draw);['rose','cum','sc','hz'].forEach(id=>toyRO.observe($(id)));
+
+/* ---------- spectral filter ---------- */
+function drawFilt(){
+ const svg=$('filt'),w=svg.clientWidth||400,h=300,m={l:40,r:12,t:12,b:36};svg.replaceChildren();
+ const lam=+$('sL').value;$('vL').textContent=lam.toFixed(2);
+ const S=4,X=s=>m.l+(w-m.l-m.r)*s/S,Y=v=>h-m.b-(h-m.t-m.b)*v;
+ axes(svg,w,h,m,'singular value','filter (scaled)');
+ const xs=Array.from({length:161},(_,i)=>i*S/160);
+ const lz=xs.map(s=>s/(s*s+lam)),lm=Math.max(...lz);
+ svg.append(el('path',{d:'M'+xs.map((s,i)=>`${X(s)},${Y(lz[i]/lm)}`).join('L'),stroke:'var(--teal)','stroke-width':3,fill:'none'}));
+ svg.append(el('path',{d:'M'+xs.map(s=>`${X(s)},${Y(s/S)}`).join('L'),stroke:'var(--crim)','stroke-width':3,fill:'none'}));
+ const pk=Math.sqrt(lam);svg.append(el('line',{x1:X(pk),x2:X(pk),y1:Y(0),y2:Y(1),stroke:'var(--teal)','stroke-dasharray':'3 4'}));
+ [0,1,2,3,4].forEach(s=>svg.append(txt(X(s),h-m.b+16,s,{'text-anchor':'middle'})));
+}
+$('sL').addEventListener('input',drawFilt);const fRO=new ResizeObserver(drawFilt);fRO.observe($('filt'));
+
+/* ---------- paper data ---------- */
+const T1=[['ResNet-18','.702 ± .006','.687 ± .004','0.00',232,404],['ResNet-50','.720 ± .009','.708 ± .009','0.00',250,349],['ViT-B/16','.761 ± .019','.747 ± .016','−0.01',249,389],['DINOv2 ViT-S/14','.718 ± .010','.705 ± .007','−0.01',312,438],['CLIP ViT-B/32','.738 ± .021','.723 ± .019','0.00',279,417]];
+$('t1').innerHTML=T1.map(r=>`<tr>${r.map((c,i)=>`<td>${i==1?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('');
+const T10=[['Qwen 0.5B → math · SGD',.56,-.52],['Qwen 0.5B → math · AdamW',.86,-.80],['Qwen 1.5B → math · SGD',.60,-.43],['Qwen 1.5B → math · AdamW',.79,-.55],['Qwen 3B → math · SGD',.96,-.75],['Qwen 3B → math · AdamW',.88,-.71],['Qwen 1.5B → CS · SGD',.69,-.42],['Qwen 1.5B → CS · AdamW',.75,-.60],null,['Llama 1B → math · SGD',.92,-.82],['Llama 1B → math · AdamW',.96,-.86],['Llama 3B → math · SGD',.96,-.75],['Llama 3B → math · AdamW',.77,-.65],['Llama 3B → CS · SGD',.96,-.61],['Llama 3B → CS · AdamW',.87,-.57],['Mistral 7B → math · SGD',.14,-.08],['Mistral 7B → math · AdamW',.63,-.35],['Phi-3.5 → math · SGD',.83,-.52],['Phi-3.5 → math · AdamW',.85,-.54]];
+let flip=false;
+const bar=(v,c)=>{const l=v<0?50+50*v:50,wd=Math.abs(v)*50;return `<div class="fill" style="left:${l}%;width:${wd}%;background:${c}"></div>`};
+const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+function drawLLM(){
+ $('llmbars').innerHTML=T10.map(r=>r?`<div class="brow"><span>${r[0]}</span><div class="track" style="height:30px"><div style="position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--mute)"></div><div style="position:absolute;inset:0 0 50% 0">${bar(r[1],'var(--teal)')}</div><div style="position:absolute;inset:50% 0 0 0">${bar(flip?-r[2]:r[2],'var(--orange)')}</div></div><span class="v">${fmt(r[1])}<br><span style="color:var(--orange);font-weight:500">${fmt(flip?-r[2]:r[2])}</span></span></div>`:'<hr style="border:0;border-top:2px dashed var(--line);margin:6px 0;width:100%">').join('');
+ $('g0').setAttribute('aria-pressed',!flip);$('g1').setAttribute('aria-pressed',flip)}
+$('g0').onclick=()=>{flip=false;drawLLM()};$('g1').onclick=()=>{flip=true;drawLLM()};drawLLM();
+
+const T14=[['One-shot forecast $K_{AB}(0)\\,g_B(0)$',[.64,.42,-.00,-.23],'var(--mute)','6 5'],['Frozen geometry, true forcing $K_{AB}(0)\\,g_B(t)$',[.64,.42,.00,-.23],'var(--orange)','2 5'],['True geometry, frozen forcing $K_{AB}(t)\\,g_B(0)$',[.89,.81,.78,.84],'var(--teal)',''],['Full path $K_{AB}(t)\\,g_B(t)$',[.86,.90,.91,.88],'var(--crim)','']];
+$('hzleg').innerHTML=T14.map(r=>`<span><i style="background:${r[2]}"></i>${tex(r[0])}</span>`).join('');
+function drawT14(){
+ const svg=$('t14'),w=svg.clientWidth||400,h=320,m={l:44,r:14,t:12,b:38};svg.replaceChildren();
+ const st=[4,8,16,32],X=i=>m.l+(w-m.l-m.r)*i/3,Y=v=>h-m.b-(h-m.t-m.b)*(v+.4)/1.4;
+ axes(svg,w,h,m,'adaptation steps','Spearman');
+ [-.25,0,.25,.5,.75,1].forEach(v=>{svg.append(el('line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:'var(--line)'}));svg.append(txt(m.l-6,Y(v)+4,v,{'text-anchor':'end'}))});
+ st.forEach((s,i)=>svg.append(txt(X(i),h-m.b+16,s,{'text-anchor':'middle'})));
+ T14.forEach(([,v,c,d])=>{svg.append(el('path',{d:'M'+v.map((y,i)=>`${X(i)},${Y(y)}`).join('L'),stroke:c,'stroke-width':3,fill:'none','stroke-dasharray':d}));v.forEach((y,i)=>svg.append(el('circle',{cx:X(i),cy:Y(y),r:4,fill:c})))});
+}
+const hRO=new ResizeObserver(drawT14);hRO.observe($('t14'));
+
+const T9=[['Top-$k$ of $K_{AA}$',79.8,'var(--teal)'],['Full output',75.2,'var(--mute)'],['Random rank-$k$',71.8,'var(--orange)'],['Largest $\\operatorname{diag}K_{AA}$',67.0,'var(--mute)'],['Bottom-$k$ of $K_{AA}$',32.8,'var(--crim)']];
+const hb=rows=>rows.map(([l,v,c])=>`<div class="brow"><span>${tex(l)}</span><div class="track"><div class="fill" style="left:0;width:${v}%;background:${c}"></div></div><span class="v">${v.toFixed(1)}%</span></div>`).join('');
+$('t9').innerHTML=hb(T9);
+const T4={8:[['Top-$k$ of $K_{AA}$',63.4,'var(--teal)'],['Oracle: realised drift',65.9,'var(--mute)'],['Random rank-$k$',25.4,'var(--orange)'],['Bottom-$k$ of $K_{AA}$',24.7,'var(--crim)']],16:[['Top-$k$ of $K_{AA}$',72.0,'var(--teal)'],['Oracle: realised drift',71.9,'var(--mute)'],['Random rank-$k$',40.8,'var(--orange)'],['Bottom-$k$ of $K_{AA}$',24.0,'var(--crim)']]};
+const setK=k=>{$('t4').innerHTML=hb(T4[k]);$('k8').setAttribute('aria-pressed',k==8);$('k16').setAttribute('aria-pressed',k==16)};
+$('k8').onclick=()=>setK(8);$('k16').onclick=()=>setK(16);setK(8);
+const T5=[['Accuracy lost, unprotected','−15.5','−12.0','−20.8'],['Forecast direction','+14.7 ± 4.4','+11.9 ± 2.5','+16.2 ± 1.5'],['Random direction','+0.0','+0.0','+0.0'],['Task-A gradient (OGD)','+11.7 ± 4.4','+9.5 ± 3.7','+10.3 ± 2.1'],['Top-16 $K_{AA}$ anchor, $\\mu=10$','+15.6 ± 7.8','+11.9 ± 7.2','+20.9 ± 4.3'],['Random anchor, equal curvature, $\\mu=10$','+14.5 ± 4.5','+11.9 ± 4.1','+18.1 ± 2.6']];
+$('t5').innerHTML=T5.map(r=>`<tr>${r.map(c=>`<td>${tex(c)}</td>`).join('')}</tr>`).join('');
+
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bib').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy BibTeX',2000)});
+}
+</script>
+</body>
+</html>
