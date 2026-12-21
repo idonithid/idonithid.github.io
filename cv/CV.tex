@@ -39,9 +39,8 @@
 \newcommand{\sub}[1]{{\color{muted}\small\itshape #1}\par}
 % Publication: title, authors, venue, links, description (description not shown).
 \newcommand{\pub}[5]{%
-  \textbf{#1}\par\vspace{2pt}
-  {\color{muted}\small #2}\par\vspace{1pt}
-  {\small{\color{accent}\itshape #3}\quad #4}\par}
+  \textbf{#1}\hfill{\small\color{accent}\itshape #3}\par\vspace{1pt}
+  {\color{muted}\small #2}\quad{\small #4}\par}
 
 \begin{document}
 
@@ -62,7 +61,7 @@ Multimodal AI group at \textbf{IBM Research}. Research on the emergence of \text
 in deep learning and how they shape \textbf{generalization, forgetting, and optimization}, with applications to
 classification, language and vision models, INRs and graphics, forgetting and model merging, and post-training.
 Experienced in taking AI systems from \textbf{research through data engineering, model development, evaluation, and
-deployment}. First author of papers accepted to \textbf{ICML 2026} and the \textbf{ICML 2026 CATS Workshop}.
+deployment}. First author of papers accepted to \textbf{ICLR 2027}, \textbf{ICML 2026}, and the \textbf{ICML 2026 CATS Workshop}.
 
 \section{Experience}
 \entry{AI Research Scientist Intern}{IBM Research}{Oct 2026--present}
@@ -95,27 +94,42 @@ deployment}. First author of papers accepted to \textbf{ICML 2026} and the \text
 \end{itemize}
 
 \section{Selected Publications}
+\pub{Tangent Geometry Structures Fine-Tuning Forgetting}
+    {Ido Nitzan Hidekel, Dan Raviv}
+    {ICLR 2027}
+    {\href{https://arxiv.org/abs/2612.28623}{\faFilePdf\ Paper}\sep
+     \href{https://idonithid.github.io/tangent-forgetting/}{\faExternalLink*\ Project}}
+    {}
+\vspace{2pt}
+
+\pub{Fast INR Training by NTK Preconditioning without the NTK}
+    {Ido Nitzan Hidekel, Dan Raviv}
+    {Preprint}
+    {\href{https://arxiv.org/abs/2612.31098}{\faFilePdf\ Paper}}
+    {}
+\vspace{2pt}
+
 \pub{Watch Where You Linearize: Predicting and Correcting Model-Merging Interference}
     {Ido Nitzan Hidekel, Dan Raviv}
-    {Under review, TMLR.}
+    {Under review, TMLR}
     {\href{https://arxiv.org/abs/2611.25000}{\faFilePdf\ Paper}}
     {Showed that a first-order directional derivative of one task's outputs along another task's vector predicts
      model-merging interference per task and per example, when evaluated at the right model.}
-\vspace{3pt}
+\vspace{2pt}
 
 \pub{SONAR: Spectral-Contrastive Audio Residuals for Generalizable Deepfake Detection}
     {Ido Nitzan Hidekel, Gal Lifshitz, Khen Cohen, Dan Raviv}
-    {ICML 2026, regular track.}
+    {ICML 2026}
     {\href{https://arxiv.org/abs/2511.21325}{\faFilePdf\ Paper}\sep
      \href{https://github.com/idonithid/SONAR-Audio-DF-Detection}{\faGithub\ Code}\sep
      \href{https://idonithid.github.io/SONAR-Audio-DF-Detection/}{\faExternalLink*\ Project}}
     {Developed an XLSR-based dual-path detector combining content and learnable residual representations. Achieved
      1.45\% EER on ASVspoof 2021 DF and 5.43\% EER on In-the-Wild, with robustness to codec and bandwidth shifts.}
-\vspace{3pt}
+\vspace{2pt}
 
 \pub{Catastrophic Forgetting is Low-Rank: A Function-Space Theory for Continual Adaptation}
     {Ido Nitzan Hidekel, Dan Raviv}
-    {ICML 2026 CATS Workshop --- Continual Adaptation at Scale: Towards Sustainable AI.}
+    {ICML 2026 Workshop}
     {\href{https://arxiv.org/abs/2606.18024}{\faFilePdf\ Paper}}
     {Developed a function-space predictor for catastrophic forgetting and showed that forgetting concentrates in a small
      number of dominant functional modes, motivating targeted regularization methods.}
@@ -135,7 +149,6 @@ deployment}. First author of papers accepted to \textbf{ICML 2026} and the \text
 \textbf{Programming \& ML.} Python, PyTorch, Lightning, Claude Code, LangChain\par\vspace{2pt}
 \textbf{Methods.} Deep learning, foundation-model fine-tuning, representation learning, transfer learning, OOD
 detection, calibration, statistical evaluation.\par\vspace{2pt}
-\textbf{Infrastructure.} GCP, Vertex AI, PyTorch DDP, Docker, W\&B, Linux, Git, distributed experimentation and
-large-scale data processing.
+\textbf{Infrastructure.} GCP, Vertex AI, PyTorch DDP, Docker, W\&B, Linux, Git, large-scale data processing.
 
 \end{document}
